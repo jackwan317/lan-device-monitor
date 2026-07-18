@@ -1,0 +1,77 @@
+app:
+  name: lan-device-monitor
+  timezone: Asia/Shanghai
+  monitor_host_name: monitor-pc-01
+
+probe:
+  interval_seconds: 10
+  packets_per_round: 2
+  timeout_seconds: 1.5
+  failure_threshold: 3
+  recovery_threshold: 2
+  max_concurrency: 50
+  startup_grace_seconds: 30
+  batch_failure_ratio: 0.8
+
+reference:
+  core_switch:
+    id: core-switch
+    name: 核心交换机
+    ip: 192.168.1.1
+
+groups:
+  - id: meeting-room-1f
+    name: 一楼会议室
+    enabled: true
+    maintenance: false
+    switch:
+      id: sw-f1-01
+      name: 一楼汇聚交换机
+      ip: 192.168.1.10
+    terminal:
+      id: vc-f1-01
+      name: 一楼视频会议终端
+      ip: 192.168.1.20
+
+  - id: meeting-room-2f
+    name: 二楼会议室
+    enabled: true
+    maintenance: false
+    switch:
+      id: sw-f2-01
+      name: 二楼汇聚交换机
+      ip: 192.168.1.11
+    terminal:
+      id: vc-f2-01
+      name: 二楼视频会议终端
+      ip: 192.168.1.21
+
+notifications:
+  enabled_channels:
+    - feishu
+    - email
+  notify_on_recovery: true
+  repeat_interval_minutes: 0
+  retry_count: 3
+
+  feishu:
+    webhook_env: FEISHU_WEBHOOK
+    secret_env: FEISHU_SECRET
+    timeout_seconds: 5
+
+  email:
+    host: smtp.example.com
+    port: 465
+    security: ssl
+    username_env: SMTP_USERNAME
+    password_env: SMTP_PASSWORD
+    from_address: monitor@example.com
+    to_addresses:
+      - admin@example.com
+    timeout_seconds: 10
+
+storage:
+  sqlite_path: ./data/monitor.db
+  log_path: ./logs/monitor.log
+  log_retention_days: 30
+  incident_retention_days: 365
